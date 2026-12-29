@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file: blob: 'wasm-unsafe-eval'; worker-src 'self' file: blob:; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'; connect-src data:; object-src 'none'">
+  <title>Bioimpedância · Dra. Mayara Miyoshi</title>
+  <link rel="stylesheet" href="painel.css">
+  <script src="dados.js" defer></script>
+  <script src="ocr-laudos.js" defer></script>
+  <script src="laudos.js" defer></script>
+  <script src="consultas.js" defer></script>
+  <script src="cadastro.js" defer></script>
+  <script src="exames-resultados.js" defer></script>
+  <script src="exames.js" defer></script>
+  <script src="central.js" defer></script>
+  <script src="painel.js" defer></script>
+</head>
+<body>
+  <main id="app" aria-busy="true"><p class="loading">Abrindo o painel…</p></main>
+  <dialog id="editor" aria-labelledby="editor-title"></dialog>
+  <div id="notice" role="status" aria-live="polite"></div>
+</body>
+</html>
