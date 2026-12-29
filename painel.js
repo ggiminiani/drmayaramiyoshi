@@ -802,7 +802,8 @@ function importLocalBackup() {
 
 function recoverCentralPassword() {
   openEditor('Recuperar senha', '<label class="field">E-mail da conta<input type="email" name="email" autocomplete="email" required maxlength="254"></label>', 'Enviar link', async form => {
-    await centralRequest('/auth/v1/recover', {method: 'POST', data: {email: String(form.get('email')).trim()}});
+    const redirect = encodeURIComponent(`${location.origin}/`);
+    await centralRequest(`/auth/v1/recover?redirect_to=${redirect}`, {method: 'POST', data: {email: String(form.get('email')).trim()}});
     editor.close();
     message('Se o e-mail tiver uma conta, você receberá um link para definir a senha.');
   });
@@ -888,6 +889,9 @@ window.addEventListener('pagehide', lock);
   } catch {
     storageError = 'O armazenamento local está indisponível. Abra o arquivo no Edge ou Chrome em uma janela normal.';
   }
+  const expiredPasswordLink = passwordLink?.expired;
+  if (expiredPasswordLink) passwordLink = null;
   renderAccess();
+  if (expiredPasswordLink) message('O link de recuperação venceu ou foi usado. Solicite um novo em Esqueci a senha.');
   app.removeAttribute('aria-busy');
 })();

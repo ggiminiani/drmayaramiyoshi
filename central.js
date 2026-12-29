@@ -47,6 +47,19 @@ function centralSessionTokens(result) {
 
 function readCentralPasswordLink() {
   const url = new URL(location.href);
+  const fragment = new URLSearchParams(url.hash.slice(1));
+  if (fragment.has('access_token') || fragment.has('refresh_token') || fragment.has('error_code')) {
+    url.hash = '';
+    history.replaceState(null, '', url);
+    const access = fragment.get('access_token');
+    const refresh = fragment.get('refresh_token');
+    const expiresIn = Number(fragment.get('expires_in'));
+    if (['invite', 'recovery'].includes(fragment.get('type')) && access && refresh && Number.isFinite(expiresIn) && expiresIn > 0) {
+      return {connection: centralSessionTokens({access_token: access, refresh_token: refresh, expires_in: expiresIn})};
+    }
+    if (fragment.has('error_code')) return {expired: true};
+    return null;
+  }
   const token = url.searchParams.get('token_hash');
   const type = url.searchParams.get('type');
   if (!token) return null;
@@ -71,6 +84,7 @@ async function setCentralPassword(link, password) {
   const token = await centralToken(link.connection);
   try { await centralRequest('/auth/v1/user', {method: 'PUT', token, data: {password}}); }
   catch (error) {
+    if ([401, 403].includes(error.status)) throw new Error('O link venceu ou já foi usado. Volte ao login e solicite outro link.');
     if ([400, 422].includes(error.status)) throw new Error('A senha não atende aos critérios da clínica. Escolha outra senha.');
     throw error;
   }
